@@ -219,8 +219,11 @@ async function getRatesFromDB(date, currency) {
 }
 
 /**
- * Fetches rates and returns them as an Object.
+ * Fetches rates and returns them as an Object. 
+ * Project info: https://github.com/fawazahmed0/exchange-api/
+ * URL format: //https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2024-10-16/v1/currencies/usd.json
  * 
+ * TODO catch this exception when there's no currencies for today (yet, or maybe even never)
  * failed with 
  * SyntaxError: Unexpected token 'C', "Couldn't f"... is not valid JSON
     at JSON.parse (<anonymous>)
@@ -240,14 +243,23 @@ async function getRatesFromDB(date, currency) {
  * @returns {Object} Example: {date: '2024-08-31', 'usd': {'eur': 0.90167411, etc}}.
  */
 async function getRatesFromOutside(date = 'latest', currency = 'USD') {
-    //info: https://github.com/fawazahmed0/exchange-api/issues/90
-    //https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2024-10-16/v1/currencies/usd.json
-    const url = `${ratesURL}@${date}/${ratesVersion}/${ratesEndpoint1}/${currency.toLowerCase()}.json`
-    console.log('[getRatesFromOutside] requesting new rates for ', date)
-    console.log('[getRatesFromOutside] url: ', url)
-    const response = await fetch(url)
-    const rates = await response.json()
-    return rates
+    try {
+        const url = `${ratesURL}@${date}/${ratesVersion}/${ratesEndpoint1}/${currency.toLowerCase()}.json`
+        console.log('[getRatesFromOutside] requesting new rates for ', date)
+        console.log('[getRatesFromOutside] url: ', url)
+        const response = await fetch(url)
+        const rates = await response.json()
+        return rates
+    } catch (e) {
+        const dotsDate = date.replaceAll('-', '.')
+        const url = `${ratesURL}@${dotsDate}/${ratesVersion}/${ratesEndpoint1}/${currency.toLowerCase()}.json`
+        console.log('[getRatesFromOutside] an exception was caught: ', e)
+        console.log('[getRatesFromOutside] trying another URL: ', url)
+        const response = await fetch(url)
+        const rates = await response.json()
+        return rates
+    }
+
 }
 /**
  * Inserts into table 'rates'
