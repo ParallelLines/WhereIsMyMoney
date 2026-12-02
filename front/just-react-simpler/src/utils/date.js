@@ -1,3 +1,5 @@
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec']
+
 /**
  * 
  * @param {String} dateStr a string like 2024-06-05T05:33:00.000Z or whatever is suitable for Date()
@@ -89,7 +91,7 @@ export function convertDateToDatetime(dateStr) {
 
 /**
  * 
- * @param {Number} monthOffset 0-12, indicates an offset from the current month back in past (not in future!)
+ * @param {Number} monthOffset a negative or positive integer, indicates an offset from the current month (negative means future)
  * @returns {Object} an object like {month: 3, year: 1995, name: 'Apr'}, where month = 0-11 for Jan-Dec
  */
 export function getMonthYearByOffset(monthOffset) {
@@ -100,22 +102,36 @@ export function getMonthYearByOffset(monthOffset) {
             year: null
         }
     }
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec']
     const now = new Date()
     const currentMonth = now.getMonth()
     const currentYear = now.getFullYear()
-    let month = currentMonth - monthOffset
-    if (monthOffset > currentMonth) {
-        month = 12 - Math.abs(currentMonth - monthOffset)
+    let yearOffset = monthOffset > 0 ? Math.floor(monthOffset / 12) : Math.ceil(monthOffset / 12)
+    const monthOffsetRemainder = monthOffset - 12 * yearOffset
+
+    let month = currentMonth - monthOffsetRemainder
+    if (month < 0) {
+        month = 12 - month
+        yearOffset++
+    } else if (month > 11) {
+        month = month - 12
+        yearOffset--
     }
-    let year = currentYear
-    const offsetBeforePrevYear = currentMonth + 1
-    if (monthOffset >= offsetBeforePrevYear) {
-        year = currentYear - 1
-    }
+    const year = currentYear - yearOffset
+
     return {
         month: month,
         name: months[month],
         year: year
     }
+}
+
+/**
+ * Takes a number from 1 to 12 and converts it to month's name. 
+ * 
+ * @param {Number} num a number from 1 to 12
+ * @returns string like 'Jun' or 'Sept'
+ */
+export function getMonthStrByNum(num) {
+    if (num < 1 || num > 12) return null
+    return months[num - 1]
 }
