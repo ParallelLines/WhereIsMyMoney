@@ -1,5 +1,5 @@
 import cron from 'node-cron'
-import { correctUSD } from '../controllers/expenses.js'
+import { correctUSD } from '../controllers/rates.js'
 
 cron.schedule('0 */3 * * *', async () => {
     try {
