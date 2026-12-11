@@ -6,7 +6,8 @@
   "main": "index.js",
   "scripts": {
     "start": "nodemon app.js",
-    "deploy": "node app.js"
+    "deploy": "node app.js",
+    "migrate": "node-pg-migrate"
   },
   "keywords": [],
   "author": "",
@@ -18,6 +19,7 @@
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
     "node-cron": "^4.2.1",
+    "node-pg-migrate": "^9.0.1",
     "pg": "^8.11.5"
   }
 }
